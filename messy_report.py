@@ -1,7 +1,13 @@
 import json
 from datetime import datetime
-
+from typing import Any, Protocol 
 import pandas as pd
+
+
+class Metric(Protocol):
+    def compute(df:pd.DataFrame)-> dict[str, Any]:
+        ...
+
 
 
 class MessySalesReport:
