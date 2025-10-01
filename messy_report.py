@@ -13,6 +13,10 @@ class CsvSalesReader:
         return pd.read_csv(input_file, parse_dates=["date"])
 
 
+class ReportWriter(Protocol):
+    def write(self, output_file: str, data: dict[str, Any]) -> None: ...
+
+
 class Metric(Protocol):
     def compute(self, df: pd.DataFrame) -> dict[str, Any]: ...
 
