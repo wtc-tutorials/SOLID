@@ -1,13 +1,16 @@
 import json
 from datetime import datetime
-from typing import Any, Protocol 
+from typing import Any, Protocol
 import pandas as pd
 
 
 class Metric(Protocol):
-    def compute(df:pd.DataFrame)-> dict[str, Any]:
-        ...
+    def compute(df: pd.DataFrame) -> dict[str, Any]: ...
 
+
+class CustomerCountMetric:
+    def compute(df: pd.DataFrame) -> dict[str, Any]:
+        return {"number_of_customers": df["name"].unique()}
 
 
 class MessySalesReport:
