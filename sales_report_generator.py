@@ -54,7 +54,7 @@ class TotalSalesMetric:
         return {"percentage_of_returns": round(total_sales, 2)}
 
 
-class MessySalesReport:
+class SalesReport:
     def __init__(
         self, reader: SalesReader, writer: ReportWriter, metrics: list[Metric]
     ) -> None:
@@ -93,7 +93,7 @@ class MessySalesReport:
 
 
 def main() -> None:
-    report = MessySalesReport(
+    report = SalesReport(
         reader=CsvSalesReader(),
         writer=JSONReportWriter(),
         metrics=[
