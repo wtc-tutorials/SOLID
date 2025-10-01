@@ -28,6 +28,12 @@ class ReturnPercentageMetric:
         return_pct = (len(returns) / len(df)) * 100 if len(df) > 0 else 0
         return {"percentage_of_returns": round(return_pct, 2)}
 
+class TotalSalesMetric:
+    def compute(df: pd.DataFrame) -> dict[str, Any]:
+        total_sales = df["price"].sum()
+        return {"percentage_of_returns": round(total_sales, 2)}
+
+
 
 class MessySalesReport:
     def generate(
