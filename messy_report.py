@@ -13,6 +13,22 @@ class CustomerCountMetric:
         return {"number_of_customers": df["name"].unique()}
 
 
+class AverageOrderValueMetric:
+    def compute(df: pd.DataFrame) -> dict[str, Any]:
+        positive_price = df["price"] > 0
+        avg_order = (
+            df[positive_price]["price"].mean() if not df[positive_price].empty else 0
+        )
+        return {"average_order_value (pre tax)": round(avg_order, 2)}
+
+
+class ReturnPercentageMetric:
+    def compute(df: pd.DataFrame) -> dict[str, Any]:
+        returns = df[df["price"] > 0]
+        return_pct = (len(returns) / len(df)) * 100 if len(df) > 0 else 0
+        return {"percentage_of_returns": round(return_pct, 2)}
+
+
 class MessySalesReport:
     def generate(
         self,
