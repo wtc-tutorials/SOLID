@@ -17,6 +17,12 @@ class ReportWriter(Protocol):
     def write(self, output_file: str, data: dict[str, Any]) -> None: ...
 
 
+class JSONReportWriter:
+    def write(self, output_file: str, data: dict[str, Any]) -> None:
+        with open(output_file, "w") as f:
+            json.dump(data, f, indent=2)
+
+
 class Metric(Protocol):
     def compute(self, df: pd.DataFrame) -> dict[str, Any]: ...
 
@@ -49,9 +55,12 @@ class TotalSalesMetric:
 
 
 class MessySalesReport:
-    def __init__(self, reader: CsvSalesReader, metrics: list[Metric]) -> None:
+    def __init__(
+        self, reader: SalesReader, writer: ReportWriter, metrics: list[Metric]
+    ) -> None:
         self.metrics = metrics
         self.reader = reader
+        self.writer = writer
 
     def generate(
         self,
@@ -80,13 +89,13 @@ class MessySalesReport:
 
         print(f"\n{report = }")
 
-        with open(output_file, "w") as f:
-            json.dump(report, f, indent=2)
+        self.writer.write(output_file=output_file, data=report)
 
 
 def main() -> None:
     report = MessySalesReport(
         reader=CsvSalesReader(),
+        writer=JSONReportWriter(),
         metrics=[
             CustomerCountMetric(),
             AverageOrderValueMetric(),
