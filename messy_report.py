@@ -4,6 +4,15 @@ from typing import Any, Protocol
 import pandas as pd
 
 
+class SalesReader(Protocol):
+    def read(self, input_file: str) -> pd.DataFrame: ...
+
+
+class CsvSalesReader:
+    def read(self, input_file: str) -> pd.DataFrame:
+        return pd.read_csv(input_file, parse_dates=["date"])
+
+
 class Metric(Protocol):
     def compute(self, df: pd.DataFrame) -> dict[str, Any]: ...
 
@@ -36,8 +45,9 @@ class TotalSalesMetric:
 
 
 class MessySalesReport:
-    def __init__(self, metrics: list[Metric]) -> None:
+    def __init__(self, reader: CsvSalesReader, metrics: list[Metric]) -> None:
         self.metrics = metrics
+        self.reader = reader
 
     def generate(
         self,
@@ -46,7 +56,7 @@ class MessySalesReport:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
     ) -> None:
-        df = pd.read_csv(input_file, parse_dates=["date"])
+        df = self.reader.read(input_file=input_file)
 
         if start_date:
             df = df[df["date"] >= pd.Timestamp(start_date)]
@@ -72,12 +82,13 @@ class MessySalesReport:
 
 def main() -> None:
     report = MessySalesReport(
+        reader=CsvSalesReader(),
         metrics=[
             CustomerCountMetric(),
             AverageOrderValueMetric(),
             ReturnPercentageMetric(),
             TotalSalesMetric(),
-        ]
+        ],
     )
     report.generate(
         input_file="sales_data.csv",
