@@ -54,6 +54,22 @@ class TotalSalesMetric:
         return {"percentage_of_returns": round(total_sales, 2)}
 
 
+class DataRangeFilter:
+    def __init__(
+        self, start_date: datetime | None = None, end_date: datetime | None = None
+    ) -> None:
+        self.start_date = start_date
+        self.end_date = end_date
+
+    def filter(self, df: pd.DataFrame) -> pd.DataFrame:
+        # your code goes here
+        if self.start_date:
+            df = df[df["date"] >= pd.Timestamp(self.start_date)]
+        if self.end_date:
+            df = df[df["date"] <= pd.Timestamp(self.end_date)]
+        return df
+
+
 class SalesReport:
     def __init__(
         self, reader: SalesReader, writer: ReportWriter, metrics: list[Metric]
@@ -66,26 +82,24 @@ class SalesReport:
         self,
         input_file: str,
         output_file: str,
-        start_date: datetime | None = None,
-        end_date: datetime | None = None,
+        date_filter: DataRangeFilter | None = None,
     ) -> None:
         df = self.reader.read(input_file=input_file)
 
-        if start_date:
-            df = df[df["date"] >= pd.Timestamp(start_date)]
-        if end_date:
-            df = df[df["date"] <= pd.Timestamp(end_date)]
-
-        report_data: dict[str, Any] = {}
-
-        for metric in self.metrics:
-            report_data.update(metric.compute(df))
+        if date_filter:
+            df = date_filter.filter(df)
 
         report = {
-            "report_start": start_date.strftime("%Y-%m-%d") if start_date else "N/A",
-            "report_end": end_date.strftime("%Y-%m-%d") if end_date else "N/A",
-            **report_data,
+            "report_start": date_filter.start_date.strftime("%Y-%m-%d")
+            if date_filter.start_date
+            else "N/A",
+            "report_end": date_filter.end_date.strftime("%Y-%m-%d")
+            if date_filter.end_date
+            else "N/A",
         }
+
+        for metric in self.metrics:
+            report.update(metric.compute(df))
 
         print(f"\n{report = }")
 
@@ -106,8 +120,10 @@ def main() -> None:
     report.generate(
         input_file="sales_data.csv",
         output_file="sales_report.json",
-        start_date=datetime(2024, 1, 1),
-        end_date=datetime(2024, 12, 31),
+        date_filter=DataRangeFilter(
+            start_date=datetime(2024, 1, 1),
+            end_date=datetime(2024, 12, 31),
+        ),
     )
 
 
