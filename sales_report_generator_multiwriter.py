@@ -1,4 +1,5 @@
 import json
+import csv
 from datetime import datetime
 from typing import Any, Protocol
 import pandas as pd
@@ -19,8 +20,20 @@ class ReportWriter(Protocol):
 
 class JSONReportWriter:
     def write(self, output_file: str, data: dict[str, Any]) -> None:
+        output_file += ".json"
         with open(output_file, "w") as f:
             json.dump(data, f, indent=2)
+
+
+class CsvReportWriter:
+    def write(self, output_file: str, data: dict[str, Any]) -> None:
+        output_file += ".csv"
+        
+        with open(output_file, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["key", "value"])
+            for key, value in data.items():
+                writer.writerow([key, value])
 
 
 class Metric(Protocol):
@@ -72,11 +85,11 @@ class DataRangeFilter:
 
 class SalesReport:
     def __init__(
-        self, reader: SalesReader, writer: ReportWriter, metrics: list[Metric]
+        self, reader: SalesReader, writers: list[ReportWriter], metrics: list[Metric]
     ) -> None:
         self.metrics = metrics
         self.reader = reader
-        self.writer = writer
+        self.writers = writers
 
     def generate(
         self,
@@ -103,13 +116,16 @@ class SalesReport:
 
         print(f"\n{report = }")
 
-        self.writer.write(output_file=output_file, data=report)
+        for writer in self.writers:
+            print(f"\n{writer}")
+
+            writer.write(output_file=output_file, data=report)
 
 
 def main() -> None:
     report = SalesReport(
         reader=CsvSalesReader(),
-        writer=JSONReportWriter(),
+        writers=[JSONReportWriter(), CsvReportWriter()],
         metrics=[
             CustomerCountMetric(),
             AverageOrderValueMetric(),
@@ -119,7 +135,7 @@ def main() -> None:
     )
     report.generate(
         input_file="sales_data.csv",
-        output_file="sales_report.json",
+        output_file="sales_report",
         date_filter=DataRangeFilter(
             start_date=datetime(2024, 1, 1),
             end_date=datetime(2024, 12, 31),
