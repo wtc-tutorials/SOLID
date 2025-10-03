@@ -23,6 +23,8 @@ class JSONReportWriter:
         output_file += ".json"
         with open(output_file, "w") as f:
             json.dump(data, f, indent=2)
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}()"
 
 
 class CsvReportWriter:
@@ -31,10 +33,12 @@ class CsvReportWriter:
         
         with open(output_file, "w", newline="") as f:
             writer = csv.writer(f)
-            writer.writerow(["key", "value"])
-            for key, value in data.items():
-                writer.writerow([key, value])
+            writer.writerow(["Metric", "Value"])
+            for metric, value in data.items():
+                writer.writerow([metric, value])
 
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}()"
 
 class Metric(Protocol):
     def compute(self, df: pd.DataFrame) -> dict[str, Any]: ...
